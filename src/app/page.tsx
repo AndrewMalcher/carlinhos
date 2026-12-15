@@ -1,3 +1,4 @@
+import Garage from "../components/Garage";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, MapPin, Plus } from "lucide-react";
 import { db } from "../lib/db";
@@ -27,7 +28,23 @@ export default async function Home() {
   });
   return (
     <>
-      <section className="hero" aria-labelledby="intro">
+      <Garage
+        services={list}
+        fallback={
+          <div className="vehicle">
+            <Image
+              src="/cupe-amarelo.png"
+              alt=""
+              fill
+              sizes="(max-width: 800px) 165vw, (max-width: 1200px) 1200px, 100vw"
+              loading="eager"
+              fetchPriority="high"
+            />
+            <CarHighlights services={list} />
+          </div>
+        }
+      >
+        {" "}
         <div className="wrap">
           <div className="hero-copy">
             <div className="location">
@@ -44,24 +61,13 @@ export default async function Home() {
               <a className="btn" href="/agendar">
                 Agendar atendimento <ArrowRight aria-hidden="true" size={20} />
               </a>
-              <a href="#servicos">
-                Ver serviços <ArrowDown aria-hidden="true" size={17} />
+              <a href="#garagem">
+                Explorar garagem <ArrowDown aria-hidden="true" size={17} />
               </a>
             </div>
           </div>
         </div>
-        <div className="vehicle">
-          <Image
-            src="/cupe-amarelo.png"
-            alt=""
-            fill
-            sizes="(max-width: 800px) 165vw, (max-width: 1200px) 1200px, 100vw"
-            loading="eager"
-            fetchPriority="high"
-          />
-          <CarHighlights services={list} />
-        </div>
-      </section>
+      </Garage>
       <ServiceStrip names={list.slice(0, 9).map((service) => service.name)} />
       <div className="wrap">
         <section id="servicos" aria-labelledby="catalog-title">
