@@ -10,6 +10,33 @@ import {
 } from "../../lib/agenda.mjs";
 import { book } from "../actions";
 import DatePicker from "../../components/DatePicker";
+import ServiceList from "../../components/ServiceList";
+import BookingSubmit from "../../components/BookingSubmit";
+import { Check, CircleCheck } from "lucide-react";
+
+function Progress({ step }: { step: number }) {
+  return (
+    <ol className="progress" aria-label="Etapas do agendamento">
+      {["Serviço", "Horário", "Dados"].map((label, index) => (
+        <li
+          key={label}
+          aria-current={step === index + 1 ? "step" : undefined}
+          className={index < step ? "reached" : ""}
+        >
+          <span>
+            {index + 1 < step ? (
+              <Check size={15} aria-label="Concluído" />
+            ) : (
+              index + 1
+            )}
+          </span>
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default async function Booking({
   searchParams,
 }: {
@@ -23,8 +50,9 @@ export default async function Booking({
     });
     if (b)
       return (
-        <article>
-          <div className="tag">✓ Reserva registrada</div>
+        <article className="booking-success">
+          <CircleCheck size={56} aria-hidden="true" />
+          <div className="tag">Reserva registrada</div>
           <h1>Horário confirmado</h1>
           <h2>{b.service}</h2>
           <p>
@@ -45,20 +73,12 @@ export default async function Booking({
   if (!s)
     return (
       <>
-        <div className="tag">01 / 03</div>
-        <h1>Escolha o serviço</h1>
-        {q.erro && <p>Confira seus dados, incluindo WhatsApp com DDD.</p>}
-        {q.ok && <p>Reserva não encontrada ou cancelada.</p>}
-        <div className="grid sm:grid-cols-2 gap-3">
-          {list.map((x) => (
-            <a className="card" key={x.id} href={"?id=" + x.id}>
-              <b>{x.name}</b>
-              <div>
-                {money(x.cents)} · {x.duration} min →
-              </div>
-            </a>
-          ))}
-        </div>
+        <Progress step={1} />
+        {q.erro && (
+          <p role="alert">Confira seus dados, incluindo WhatsApp com DDD.</p>
+        )}
+        {q.ok && <p role="alert">Reserva não encontrada ou cancelada.</p>}
+        <ServiceList services={list} booking />
       </>
     );
   const day = valid(q.day) && q.day >= today() ? q.day : today();
@@ -75,7 +95,7 @@ export default async function Booking({
   if (!times.includes(start))
     return (
       <>
-        <div className="tag">02 / 03</div>
+        <Progress step={2} />
         <h1>Escolha o horário</h1>
         {summary}
         {(q.erro || q.start) && (
@@ -85,20 +105,24 @@ export default async function Booking({
         )}
         <DatePicker id={s.id} day={day} min={today()} />
         <p>Horários de {fmt(day)} em Manaus</p>
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="slots">
           {times.map((t) => (
             <a className="slot" key={t} href={base + "&start=" + t}>
               {clock(t)}
             </a>
           ))}
-          {!times.length && "Sem horários disponíveis. Consulte outra data."}
+          {!times.length && (
+            <span>Sem horários disponíveis. Consulte outra data.</span>
+          )}
         </div>
-        <a href="/agendar">← Trocar serviço</a>
+        <a className="back-link" href="/agendar">
+          ← Trocar serviço
+        </a>
       </>
     );
   return (
     <>
-      <div className="tag">03 / 03</div>
+      <Progress step={3} />
       <h1>Confirme seus dados</h1>
       <div className="grid md:grid-cols-2 gap-5">
         <aside>
@@ -106,7 +130,9 @@ export default async function Booking({
           <h2>
             {fmt(day)} · {clock(start)} às {clock(start + s.duration)}
           </h2>
-          <a href={base}>← Trocar horário</a>
+          <a className="back-link" href={base}>
+            ← Trocar horário
+          </a>
         </aside>
         <article>
           <form action={book}>
@@ -149,7 +175,7 @@ export default async function Booking({
               Observações (opcional)
               <input name="notes" maxLength={500} />
             </label>
-            <button className="w-full">Confirmar agendamento</button>
+            <BookingSubmit />
           </form>
         </article>
       </div>
