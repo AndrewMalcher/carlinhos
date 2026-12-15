@@ -1,3 +1,4 @@
+import { ramp, type Reception } from "./story";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -101,30 +102,8 @@ function decals(head: T.Group, chest: T.Group, tablet: T.Group) {
   ctx.font = "italic 900 78px Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("CARLINHOS", 256, 91, 470);
-  ctx.textAlign = "left";
-  ctx.font = "bold 32px Arial, sans-serif";
-  ctx.fillText("DIAGNÓSTICO", 36, 211);
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = "#fff5da";
-  ctx.strokeRect(46, 278, 162, 94);
-  ctx.fillRect(214, 302, 15, 46);
-  for (let i = 0; i < 3; i++) ctx.fillRect(62 + i * 46, 293, 37, 64);
-  ctx.strokeStyle = "#65e0cf";
-  ctx.beginPath();
-  for (const [x, y] of [
-    [264, 333],
-    [312, 333],
-    [339, 270],
-    [379, 388],
-    [407, 333],
-    [476, 333],
-  ])
-    ctx.lineTo(x, y);
-  ctx.stroke();
-  ctx.fillStyle = "#476079";
-  ctx.fillRect(35, 440, 442, 9);
-  ctx.fillStyle = "#ffca28";
-  ctx.fillRect(35, 440, 345, 9);
+  ctx.fillStyle = "#05070a";
+  ctx.fillRect(0, 128, 512, 384);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   const material = new T.MeshBasicMaterial({ map, toneMapped: false });
@@ -145,7 +124,28 @@ function decals(head: T.Group, chest: T.Group, tablet: T.Group) {
   }
   label(head, [0, 0.198, 0.27], 0.224, 0.056);
   label(chest, [0.116, 1.15, 0.18], 0.13, 0.033);
-  label(tablet, [0, 0, 0.022], 0.352, 0.236, true);
+  label(tablet, [0, 0, 0.022], 0.383, 0.252, true);
+  let last = "";
+  return (lit: boolean, data: Reception) => {
+    const key = lit ? data.label : "off";
+    if (last === key) return;
+    last = key;
+    ctx.fillStyle = lit ? "#162332" : "#05070a";
+    ctx.fillRect(0, 128, 512, 384);
+    if (lit) {
+      ctx.fillStyle = "#ffca28";
+      ctx.font = "italic 900 42px Arial";
+      ctx.fillText("CARLINHOS", 256, 218);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 48px Arial";
+      ctx.fillText(data.label, 256, 338, 446);
+      ctx.fillStyle = "#354557";
+      ctx.fillRect(52, 422, 408, 17);
+      ctx.fillStyle = data.step === 10 ? "#64e8b1" : "#ffca28";
+      ctx.fillRect(52, 422, (408 * (data.step + 1)) / 11, 17);
+    }
+    map.needsUpdate = true;
+  };
 }
 
 export function buildMascot(tech: T.Group, compact: boolean) {
@@ -286,57 +286,13 @@ export function buildMascot(tech: T.Group, compact: boolean) {
     coat.pad(panel, [s * 0.128, 1.069, 0.156], [0.137, 0.114, 0.028], 0.013);
     coat.pad(ink, [s * 0.128, 1.109, 0.168], [0.142, 0.035, 0.024]);
     coat.pad(gold, [s * 0.128, 1.108, 0.182], [0.014, 0.012, 0.006]);
-    coat.loft(
-      uniform,
-      [s * 0.302, 0.897, 0.062],
-      [
-        [0, 0.085, 0.11],
-        [0.053, 0.096, 0.109],
-        [0.145, 0.11, 0.128, -0.028],
-        [0.22, 0.104, 0.111, -0.04],
-        [0.278, 0.076, 0.084, -0.05],
-        [0.295, 0, 0, -0.05],
-      ],
-      [0, 0, s * 0.203],
-    );
-    coat.loft(
-      gold,
-      [s * 0.302, 0.897, 0.062],
-      [
-        [0.04, 0.098, 0.116],
-        [0.068, 0.101, 0.12, -0.004],
-      ],
-      [0, 0, s * 0.203],
-    );
-    coat.cord(skin, 0.073, [
-      [s * 0.31, 0.954, 0.082],
-      [s * 0.32, 0.89, 0.14],
-      [s * 0.281, 0.922, 0.265],
-      [s * 0.237, 0.933, 0.32],
-    ]);
-    coat.oval(skin, [s * 0.317, 0.901, 0.137], [0.075, 0.08, 0.084]);
   }
   coat.pad(ink, [0.116, 1.15, 0.164], [0.145, 0.044, 0.026]);
   coat.finish();
 
   board.pad(ink, [0, 0, 0], [0.422, 0.297, 0.04], 0.018);
-  board.pad(stitch, [0, 0.143, 0.006], [0.112, 0.036, 0.044], 0.01);
-  board.pad(rubber, [0, 0.148, 0.029], [0.067, 0.013, 0.009]);
-  for (const s of [-1, 1]) {
-    board.oval(skin, [s * 0.221, -0.016, -0.006], [0.061, 0.077, 0.057]);
-    for (let i = 0; i < 3; i++)
-      board.oval(
-        skin,
-        [s * (0.213 + 0.004 * i), -0.064 + i * 0.029, 0.025],
-        [0.036, 0.017, 0.025],
-      );
-    board.oval(
-      skin,
-      [s * 0.211, 0.041, 0.031],
-      [0.025, 0.043, 0.024],
-      [0, 0, -s * 0.54],
-    );
-  }
+  board.pad(stitch, [0, 0, -0.016], [0.426, 0.3, 0.019], 0.009);
+  board.oval(0x475569, [0, 0.137, 0.02], [0.005, 0.005, 0.003]);
   board.finish();
 
   face.oval(skin, [0, 0, 0], [0.262, 0.28, 0.246]);
@@ -375,12 +331,15 @@ export function buildMascot(tech: T.Group, compact: boolean) {
     );
   }
   face.oval(0xd6875d, [0, -0.046, 0.249], [0.047, 0.039, 0.045]);
-  face.cord(0x582923, 0.016, [
+  const mouth = new T.Group();
+  head.add(mouth);
+  const smile = sculpt(mouth, fabric, compact);
+  smile.cord(0x582923, 0.016, [
     [-0.077, -0.116, 0.244],
     [0, -0.143, 0.248],
     [0.077, -0.116, 0.244],
   ]);
-  face.cord(0xfff2e2, 0.008, [
+  smile.cord(0xfff2e2, 0.008, [
     [-0.067, -0.114, 0.255],
     [0, -0.132, 0.26],
     [0.067, -0.114, 0.255],
@@ -411,18 +370,143 @@ export function buildMascot(tech: T.Group, compact: boolean) {
     ]);
   face.finish();
   gaze.finish();
-  decals(head, chest, tablet);
 
-  return (time: number, help: boolean) => {
+  smile.finish();
+  const screen = decals(head, chest, tablet);
+  const arms = [-1, 1].map((s) => {
+    const upper = new T.Group(),
+      lower = new T.Group(),
+      hand = new T.Group();
+    chest.add(upper, lower, hand);
+    const sleeve = sculpt(upper, fabric, compact),
+      forearm = sculpt(lower, fabric, compact),
+      palm = sculpt(hand, fabric, compact);
+    sleeve.oval(uniform, [0, 0.42, 0], [0.109, 0.61, 0.116]);
+    sleeve.pad(gold, [0, 0.821, 0], [0.182, 0.082, 0.178], 0.035);
+    forearm.oval(skin, [0, 0.465, 0], [0.072, 0.635, 0.074]);
+    palm.oval(skin, [0, 0, 0], [0.065, 0.076, 0.054]);
+    for (let i = -1; i <= 2; i++)
+      palm.oval(
+        skin,
+        [(i - 0.5) * 0.029, 0.069, 0],
+        [0.017, 0.053 - 0.007 * Math.abs(i), 0.025],
+      );
+    sleeve.finish();
+    forearm.finish();
+    palm.finish();
+    const thumb = new T.Group();
+    hand.add(thumb);
+    const finger = sculpt(thumb, fabric, compact);
+    finger.oval(skin, [0, 0.028, 0], [0.027, 0.058, 0.03]);
+    finger.finish();
+    thumb.position.set(-s * 0.054, 0.019, 0.026);
+    return { s, upper, lower, hand, thumb };
+  });
+  const axis = new T.Vector3(0, 1, 0),
+    delta = new T.Vector3();
+  function bone(b: T.Group, x: number, y: number, z: number, end: T.Vector3) {
+    b.position.set(x, y, z);
+    delta.subVectors(end, b.position);
+    b.scale.y = delta.length();
+    b.quaternion.setFromUnitVectors(axis, delta.normalize());
+  }
+  return (time: number, help: boolean, t: number, data: Reception) => {
+    const mode =
+      t < 0.4
+        ? "idle"
+        : t < 0.55
+          ? "greeting"
+          : t < 0.7
+            ? "idle"
+            : t < 0.85
+              ? "drawingTablet"
+              : t < 0.92
+                ? "holdingTablet"
+                : data.mood;
+    const wave = ramp(t, 0.4, 0.447) * (1 - ramp(t, 0.507, 0.55));
+    const draw = ramp(t, 0.7, 0.85);
+    const tap =
+      mode === "typing" ||
+      mode === "checkingAvailability" ||
+      mode === "confirming";
+    const happy = mode === "success";
     const breath = Math.sin(time * 2.45);
     chest.position.y = 0.005 * breath;
-    chest.rotation.z = 0.012 * Math.sin(time * 0.94);
-    head.rotation.y = 0.069 * Math.sin(time * 0.83);
-    head.rotation.x = (help ? -0.112 : -0.046) + 0.033 * Math.sin(time * 1.52);
-    head.rotation.z = 0.025 * Math.sin(time * 0.77);
-    tablet.rotation.x = -0.16 + 0.025 * breath;
-    tablet.position.y = 0.945 + 0.004 * Math.sin(time * 1.43);
-    const blink = Math.abs((time % 4.38) - 3.75);
-    eyes.scale.y = 0.07 + 0.93 * T.MathUtils.smoothstep(blink, 0, 0.108);
+    const look = tap
+      ? 0.33
+      : mode === "listening"
+        ? 0.09
+        : mode === "error"
+          ? 0.19
+          : 0;
+    head.rotation.set(
+      look + (help ? -0.1 : -0.028) + 0.026 * Math.sin(time * 2.6),
+      0.066 * Math.sin(time * 0.83) * (1 - wave),
+      mode === "error" ? 0.112 : 0.023 * Math.sin(time * 0.77),
+    );
+    const blink = time % 4.38;
+    eyes.scale.y = 0.07 + 0.93 * ramp(Math.abs(blink - 3.75), 0, 0.108);
+    eyes.position.y = 0.008 - look * 0.043;
+    mouth.scale.y = happy
+      ? 1.34
+      : mode === "asking"
+        ? 1 + 0.092 * Math.sin(time * 14)
+        : mode === "error"
+          ? 0.72
+          : 1;
+    mouth.position.y = 0.124 * (mouth.scale.y - 1);
+    tablet.position.set(
+      0.035 * (1 - draw),
+      0.682 + 0.297 * draw,
+      0.216 + 0.183 * draw + 0.043 * Math.sin(Math.PI * draw),
+    );
+    tablet.rotation.x = -0.14 * draw;
+    screen(t >= 0.815, data);
+    for (const { s, upper, lower, hand, thumb } of arms) {
+      const hello = s === -1 ? wave : 0;
+      const good = s === -1 && happy ? 1 : 0;
+      const touch = tap && s === -1 ? 1 : 0;
+      const grip = ramp(t, 0.68, 0.73);
+      const gesture = hello + good;
+      const swing = Math.sin((t - 0.4) * Math.PI * 34);
+      hand.position.set(
+        s *
+          (0.363 -
+            0.141 * grip +
+            0.139 * hello +
+            0.117 * good -
+            0.062 * touch) +
+          hello * 0.076 * swing,
+        0.635 +
+          grip * (tablet.position.y - 0.65) +
+          0.886 * hello +
+          0.254 * good,
+        0.122 +
+          grip * (tablet.position.z - 0.144) +
+          0.06 * hello +
+          0.088 * good +
+          touch * (0.119 + 0.023 * Math.sin(time * 13)),
+      );
+      hand.rotation.set(
+        0.06,
+        -s * 0.32,
+        s *
+          (Math.PI * (1 - grip) * (1 - hello) +
+            0.98 * grip * (1 - gesture) +
+            hello * (0.19 + 0.37 * swing)),
+      );
+      hand.scale.y = good ? 0.72 : 1;
+      thumb.rotation.z = s * (good ? 0.04 : 0.57);
+      thumb.scale.y = good ? 2.35 : 1;
+      thumb.position.y = good ? 0.077 : 0.019;
+      bone(
+        lower,
+        s * (0.333 + 0.157 * hello),
+        0.905 + 0.257 * hello + 0.035 * draw,
+        0.027 + 0.136 * draw + 0.015 * hello + 0.108 * touch,
+        hand.position,
+      );
+      bone(upper, s * 0.263, 1.16, 0.006, lower.position);
+    }
   };
 }

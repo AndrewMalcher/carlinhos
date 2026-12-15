@@ -1,0 +1,188 @@
+#atendimento {
+  position: absolute;
+  bottom: 18svh;
+  height: var(--stage);
+  pointer-events: none;
+}
+.garage:not(.live) :is(.reception, #atendimento) {
+  display: none;
+}
+.garage-menu .jump-visit {
+  display: inline-flex;
+  background: var(--gold);
+  color: #111;
+  align-items: center;
+  border-radius: 2rem;
+  padding: 9px 18px;
+  margin-right: 18px;
+}
+.reception {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 7%;
+  background: linear-gradient(90deg, transparent 30%, #06090ec4);
+}
+.reception form {
+  pointer-events: auto;
+  width: min(47%, 520px);
+  max-height: 94%;
+  overflow: auto;
+  scroll-padding: 18px;
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 2.6vw, 36px);
+  border: 1px solid #ffffff30;
+  border-radius: 24px;
+  background: #10141be8;
+  backdrop-filter: blur(16px);
+  color: #fafafa;
+  box-shadow: 0 14px 60px #03040775;
+  font-size: 15px;
+  color-scheme: dark;
+}
+.reception .desk-label,
+.desk-actions,
+.desk-car,
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.desk-label,
+.desk-price,
+.reception a {
+  color: #ffcf3d;
+  font-weight: 800;
+  font-size: 13px;
+}
+.reception progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--gold);
+}
+.reception h2 {
+  font:
+    800 clamp(19px, 2vw, 26px)/1.29 "Manrope Variable",
+    sans-serif;
+  text-transform: none;
+  margin: 0;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  background: #272d36;
+  border-radius: 16px 16px 16px 3px;
+  padding: 14px 17px;
+}
+.reception fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.reception label {
+  color: white;
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+}
+.reception :is(input:not([type="search"]), select, textarea) {
+  background: #0a0e14;
+  color: #fff;
+  border: 1px solid #626872;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  border-radius: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  padding: 12px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.reception button,
+.reception .desk-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  cursor: pointer;
+  color: white;
+  border: 0;
+  background: #323943;
+  border-radius: 11px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+.reception .desk-action {
+  color: #161304;
+  background: var(--gold);
+  flex: 1;
+}
+.reception button:hover {
+  filter: brightness(1.14);
+}
+.reception .review-row {
+  padding: 7px 10px;
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.review-row small {
+  white-space: nowrap;
+  color: #ffcf3d;
+}
+.reception .skip-message {
+  margin-top: -8px;
+  background: none;
+  font-size: 12px;
+  padding: 0;
+  justify-self: end;
+  color: var(--gold);
+}
+.reception [role="alert"] {
+  color: #ffb28f;
+}
+@media (max-width: 800px) {
+  .reception {
+    padding: 0 12px 12px;
+    align-items: flex-end;
+    justify-content: center;
+    background: linear-gradient(transparent 30%, #05070be6 68%);
+  }
+  .reception form {
+    width: min(100%, 530px);
+    max-height: 56%;
+    gap: 10px;
+    padding: 16px;
+  }
+  .reception h2 {
+    padding: 10px 12px;
+  }
+  .reception:focus-within:has(input:focus, textarea:focus) {
+    padding-bottom: max(12px, var(--keyboard, 0px));
+  }
+  .reception:has(input:focus, textarea:focus) form {
+    max-height: min(60svh, calc(var(--visible-height, 100svh) - 18px));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reception fieldset {
+    animation: question-in 0.23s ease-out;
+  }
+  @keyframes question-in {
+    from {
+      transform: translateY(7px);
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garage.live {
+    --story: 65svh;
+  }
+}

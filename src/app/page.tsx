@@ -59,7 +59,7 @@ export default async function Home() {
             </p>
             <div className="hero-actions">
               <a className="btn" href="/agendar">
-                Agendar atendimento <ArrowRight aria-hidden="true" size={20} />
+                Agendar agora <ArrowRight aria-hidden="true" size={20} />
               </a>
               <a href="#garagem">
                 Explorar garagem <ArrowDown aria-hidden="true" size={17} />

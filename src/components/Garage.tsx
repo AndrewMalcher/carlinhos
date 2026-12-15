@@ -1,5 +1,13 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Reception from "./Reception";
+import type { Reception as Pose } from "./story";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Service } from "@prisma/client";
 import { ArrowUpRight, Pause, Play, X } from "lucide-react";
 import { money } from "../lib/agenda.mjs";
@@ -37,6 +45,8 @@ export default function Garage({
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const api = useRef<ReturnType<typeof startGarage> | null>(null);
+  const [open, setOpen] = useState(false);
+  const respond = useCallback((data: Pose) => api.current?.respond(data), []);
   const [ready, setReady] = useState(false);
   const [area, setArea] = useState<Area | null>(null);
   const [paused, setPaused] = useState(false);
@@ -46,6 +56,7 @@ export default function Garage({
       if (alive) {
         api.current?.dispose();
         api.current = null;
+        setOpen(false);
         setReady(false);
       }
     }
@@ -59,6 +70,7 @@ export default function Garage({
               setArea(key);
           },
           fail,
+          setOpen,
         );
         setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
         setReady(true);
@@ -74,9 +86,9 @@ export default function Garage({
     api.current?.choose(area);
   }, [area]);
   useEffect(() => {
-    if (ready && location.hash === "#garagem") {
+    if (ready && ["#garagem", "#atendimento"].includes(location.hash)) {
       stage.current?.parentElement
-        ?.querySelector("#garagem")
+        ?.querySelector(location.hash)
         ?.scrollIntoView({ behavior: "instant" });
     }
   }, [ready]);
@@ -91,7 +103,23 @@ export default function Garage({
     >
       <div ref={stage} className="garage-stage">
         <canvas aria-hidden="true" />
-        <div className="garage-intro">{children}</div>
+        <div
+          className="garage-intro"
+          onClick={(e) => {
+            if (
+              ready &&
+              (e.target as HTMLElement).closest("a[href='/agendar']") &&
+              !e.ctrlKey &&
+              !e.metaKey
+            ) {
+              e.preventDefault();
+              location.hash = "atendimento";
+              document.getElementById("atendimento")?.scrollIntoView();
+            }
+          }}
+        >
+          {children}
+        </div>
         {!ready && fallback}
         <div className="garage-controls">
           <svg
@@ -161,11 +189,16 @@ export default function Garage({
                 {paused ? <Play size={17} /> : <Pause size={17} />}
               </button>
             </div>
+            <a href="#atendimento" className="jump-visit">
+              Agendar agora
+            </a>
             <a href="#servicos">Ver lista completa ↓</a>
           </div>
         </div>
+        <Reception services={services} respond={respond} open={open} />
       </div>
       <div id="garagem" />
+      <div id="atendimento" />
     </section>
   );
 }

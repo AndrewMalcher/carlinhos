@@ -4,7 +4,16 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { db } from "../lib/db";
 import { admin, equal, token } from "../lib/auth";
-import { valid, parse, locked, reserve, weekday } from "../lib/agenda.mjs";
+import {
+  valid,
+  parse,
+  locked,
+  reserve,
+  weekday,
+  schedule,
+  slots,
+  today,
+} from "../lib/agenda.mjs";
 const val = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function login(f: FormData) {
   const pw = process.env.ADMIN_PASSWORD;
@@ -25,7 +34,33 @@ export async function logout() {
   (await cookies()).delete("oficina");
   redirect("/admin");
 }
+export async function availableTimes(id: number, day: string) {
+  if (
+    typeof day !== "string" ||
+    !valid(day) ||
+    day < today() ||
+    !Number.isSafeInteger(id) ||
+    id < 1 ||
+    id > 2147483647
+  )
+    return null;
+  const service = await db.service.findFirst({ where: { id, active: true } });
+  if (!service) return null;
+  const { hours, jobs } = await schedule(db, day);
+  return { service, times: slots(day, service.duration, hours, jobs) };
+}
+
 export async function book(f: FormData) {
+  const result = await confirmBooking(f);
+  if (result.error === "dados") redirect("/agendar?erro=dados");
+  if (result.error === "ocupado")
+    redirect(
+      "/agendar?id=" + result.id + "&day=" + result.day + "&erro=ocupado",
+    );
+  redirect("/agendar?ok=" + result.id);
+}
+
+export async function confirmBooking(f: FormData) {
   const get = (k: string) => val(f, k);
   const data = {
     day: get("day"),
@@ -51,16 +86,15 @@ export async function book(f: FormData) {
     data.year > 2100 ||
     Object.values(data).some((v) => String(v).length > 500)
   )
-    redirect("/agendar?erro=dados");
+    return { error: "dados" } as const;
   const result = await reserve(
     db,
     id,
     { cents: Number(get("cents")), duration: Number(get("duration")) },
     data,
   );
-  if (!result)
-    redirect("/agendar?id=" + id + "&day=" + data.day + "&erro=ocupado");
-  redirect("/agendar?ok=" + result.id);
+  if (!result) return { error: "ocupado", id, day: data.day } as const;
+  return { error: null, id: result.id } as const;
 }
 export async function update(f: FormData) {
   if (!(await admin())) redirect("/admin");

@@ -11,7 +11,8 @@
   isolation: isolate;
 }
 .garage.live {
-  height: calc(var(--stage) + 112svh);
+  --story: 260svh;
+  height: calc(var(--stage) + 88svh + var(--story) + 18svh);
 }
 .live .garage-stage {
   position: sticky;
@@ -47,7 +48,7 @@
 }
 #garagem {
   position: absolute;
-  bottom: 24svh;
+  bottom: calc(var(--story) + 18svh);
   height: var(--stage);
   pointer-events: none;
 }

@@ -1,3 +1,4 @@
+import { frameStory, ramp, type Reception } from "./story";
 import * as T from "three";
 import { buildGarage } from "./garageModel";
 
@@ -14,6 +15,7 @@ export function startGarage(
   stage: HTMLElement,
   select: (area: Area | null) => void,
   fail: () => void,
+  onVisit: (open: boolean) => void,
 ) {
   const canvas = stage.querySelector("canvas")!;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
@@ -43,6 +45,11 @@ export function startGarage(
     frame = 0;
   const anchor = stage.parentElement!.querySelector<HTMLElement>("#garagem")!;
   const track = stage.parentElement!;
+  const reception = stage.querySelector<HTMLElement>(".reception")!;
+  const finish = track.querySelector<HTMLElement>("#atendimento")!;
+  let story = -1,
+    visiting = false;
+  let response: Reception = { mood: "idle", label: "Boas-vindas", step: 0 };
   let w = 1,
     h = 1;
   let dirty = true,
@@ -61,17 +68,18 @@ export function startGarage(
   });
   intersection.observe(stage);
   const interactive = [car, tech, ...shelves.targets];
-  let demo: string | null = null;
+  let demo: string | null = null,
+    highlight: string | null = null;
   let reset = 0;
   function activate(id: string | null) {
     window.clearTimeout(reset);
     demo = id;
-    shelves.activate(id);
+    shelves.activate(id ?? highlight);
     settle = performance.now() + 1500;
     if (id) reset = window.setTimeout(() => activate(null), 4300);
   }
   function hit(e: MouseEvent) {
-    if (progress < 0.96) return;
+    if (progress < 0.96 || story > 0.4) return;
     const rect = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(
@@ -116,18 +124,41 @@ export function startGarage(
     frame = requestAnimationFrame(animate);
     if (!visible) return;
 
-    const p = T.MathUtils.clamp(
-      -track.getBoundingClientRect().top / Math.max(1, anchor.offsetTop),
+    const offset = -track.getBoundingClientRect().top;
+    const raw = T.MathUtils.clamp(
+      (offset - anchor.offsetTop) /
+        Math.max(1, finish.offsetTop - anchor.offsetTop),
       0,
       1,
     );
+    const phase = reduced.matches ? Number(raw >= 0.9) : raw;
+    if (phase !== story) {
+      dirty = true;
+      story = phase;
+      const accent =
+        story > 0.2 && story < 0.4
+          ? story < 0.3
+            ? "headlights"
+            : "screen"
+          : null;
+      if (highlight !== accent) {
+        highlight = accent;
+        if (!demo) shelves.activate(highlight);
+        settle = now + 1250;
+      }
+      if (story > 0.4 && demo) activate(null);
+    }
+    const p = T.MathUtils.clamp(offset / Math.max(1, anchor.offsetTop), 0, 1);
     const next = reduced.matches ? Number(p > 0.5) : p * p * (3 - 2 * p);
     if (
       !dirty &&
       next === progress &&
       now > settle &&
       !demo &&
-      (paused || progress < 0.96 || (selected && now - last < 40))
+      (progress < 0.96 ||
+        (story < 0.4 && paused && !highlight) ||
+        ((selected || story >= 0.4) && now - last < 32) ||
+        (reduced.matches && story === 1))
     )
       return;
     const dt = Math.min(0.08, (now - last) / 1000);
@@ -138,8 +169,18 @@ export function startGarage(
     if (updateView) {
       intro.style.opacity = String(Math.max(0, 1 - progress * 2.4));
       intro.inert = progress > 0.42;
-      controls.style.opacity = String(Math.max(0, progress * 5 - 4));
-      controls.inert = progress < 0.96;
+      controls.style.opacity = String(
+        Math.max(0, progress * 5 - 4) * (1 - ramp(story, 0.34, 0.44)),
+      );
+      controls.inert = progress < 0.96 || story > 0.4;
+      if (story > 0.4 && selected) select(null);
+      const open = story >= 0.92;
+      reception.style.opacity = String(ramp(story, 0.88, 0.98));
+      reception.inert = !open;
+      if (open !== visiting) {
+        visiting = open;
+        onVisit(open);
+      }
       if (progress < 0.5 && selected) select(null);
       const mobile = w <= 800;
       const span = mix(
@@ -163,9 +204,9 @@ export function startGarage(
         w,
         h,
       );
-      camera.updateMatrixWorld();
-      fog.near = distance + 1;
-      fog.far = distance + 10;
+      frameStory(camera, w, h, story);
+      fog.near = camera.position.z + 1;
+      fog.far = fog.near + 10;
       tech.position.x = mix(5.7, 3.12);
       tech.position.z = 1.49;
       pad.position.copy(tech.position);
@@ -180,17 +221,23 @@ export function startGarage(
     else if (selected && selected !== "help") {
       const diff = points[selected][3] - angle;
       angle += Math.atan2(Math.sin(diff), Math.cos(diff)) * ease;
-    } else if (!paused && !selected) angle += dt * 0.26;
+    } else if (!paused && !selected && story < 0.55) angle += dt * 0.26;
     car.rotation.y = angle;
     hood.rotation.z = T.MathUtils.lerp(
       hood.rotation.z,
       selected === "hood" ? -0.99 : 0,
       ease,
     );
-    tech.rotation.y = selected === "help" ? -0.08 : -0.32;
+    tech.rotation.y =
+      selected === "help" ? -0.08 : -0.32 + 0.23 * ramp(story, 0.4, 0.55);
     lamps.intensity = selected === "front" ? 5 : 0;
     tail.intensity = selected === "rear" ? 4 : 0;
-    animateMascot(reduced.matches ? 0 : now * 0.001, selected === "help");
+    animateMascot(
+      reduced.matches ? 0 : now * 0.001,
+      selected === "help",
+      story,
+      response,
+    );
     shelves.update(now * 0.001, dt);
     renderer.render(scene, camera);
     if (selected) {
@@ -208,6 +255,11 @@ export function startGarage(
   }
   frame = requestAnimationFrame(animate);
   return {
+    respond(data: Reception) {
+      response = data;
+      dirty = true;
+      settle = performance.now() + 600;
+    },
     choose(area: Area | null) {
       if (demo) activate(null);
       selected = area;
@@ -222,6 +274,7 @@ export function startGarage(
       cancelHover();
       window.clearTimeout(reset);
       canvas.removeEventListener("pointerleave", leave);
+      reception.inert = true;
       intro.inert = false;
       intro.style.opacity = "";
       observer.disconnect();
