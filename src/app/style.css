@@ -1,0 +1,123 @@
+@import "tailwindcss";
+body {
+  background: #f5f5f1;
+  color: #181810;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #050505;
+  color: white;
+}
+nav,
+main,
+footer {
+  width: min(94%, 1050px);
+  margin: auto;
+}
+nav,
+footer {
+  padding: 24px 0;
+}
+main {
+  padding: 36px 0;
+}
+footer {
+  color: #63635f;
+  font-size: 13px;
+}
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin-bottom: 18px;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 54px);
+}
+h2 {
+  font-size: 23px;
+}
+p {
+  margin: 10px 0 20px;
+  line-height: 1.6;
+}
+article,
+details,
+.card {
+  display: block;
+  padding: 20px;
+  background: white;
+  border: 1px solid #deded6;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+article,
+details {
+  margin-bottom: 14px;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.card:hover,
+.slot:hover {
+  border-color: #d6a000;
+  background: #fff9db;
+}
+button,
+.btn,
+.slot {
+  display: inline-block;
+  background: #ffc700;
+  color: #121212;
+  font-weight: bold;
+  padding: 13px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+}
+button:hover,
+.btn:hover {
+  background: #ffda54;
+}
+.slot {
+  background: white;
+  border: 1px solid #ddd;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 14px 0;
+}
+input:not([type="checkbox"]) {
+  display: block;
+  background: white;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  font-size: 16px;
+  margin-top: 5px;
+}
+small {
+  display: block;
+}
+.tag {
+  color: #806100;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.hero {
+  background: linear-gradient(115deg, #121212 20%, #282822);
+  color: white;
+  padding: clamp(24px, 6vw, 66px);
+  border-radius: 22px;
+  margin-bottom: 28px;
+}

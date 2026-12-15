@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Config {
+  id       Int @id
+  revision Int @default(0)
+}
+
+model Service {
+  id       Int     @id
+  name     String  @unique
+  duration Int
+  cents    Int
+  active   Boolean @default(true)
+}
+
+model Hours {
+  key    String @id
+  ranges String
+}
+
+model Booking {
+  id       String @id @default(cuid())
+  day      String
+  start    Int
+  duration Int
+  service  String
+  cents    Int
+  customer String
+  phone    String
+  car      String
+  year     Int
+  plate    String
+  notes    String
+
+  @@index([day, start])
+}

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: carlinhos
+      POSTGRES_DB: carlinhos
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?Execute node setup.mjs}
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - oficina:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carlinhos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  oficina:
