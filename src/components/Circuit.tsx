@@ -114,7 +114,13 @@ function Wing({ right = false }: { right?: boolean }) {
   );
 }
 
-export default function Circuit({ done }: { done: boolean }) {
+export default function Circuit({
+  done,
+  onReveal,
+}: {
+  done: boolean;
+  onReveal: () => void;
+}) {
   const chip = useRef<SVGSVGElement>(null);
   const [cycled, setCycled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -135,6 +141,9 @@ export default function Circuit({ done }: { done: boolean }) {
     <div
       aria-hidden="true"
       className={"circuit" + (done && cycled ? " charged" : "")}
+      onAnimationStart={(e) => {
+        if (e.target === e.currentTarget) onReveal();
+      }}
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget) setHidden(true);
       }}

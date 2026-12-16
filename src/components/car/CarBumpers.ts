@@ -347,7 +347,7 @@ export function CarBumpers(p: Parts) {
 }
 
 export function CarHeadlights(p: Parts) {
-  const { black, lens, white, aluminum, graphite, amber } = p.mat;
+  const { black, lens, white, aluminum, graphite, signal } = p.mat;
   p.add(
     "front",
     black,
@@ -467,8 +467,8 @@ export function CarHeadlights(p: Parts) {
     );
     p.line(
       "front",
-      amber,
-      0.004,
+      signal,
+      0.008,
       path(5, (t) => point(0.954, t * 0.65, 0.03)),
     );
   }
@@ -514,6 +514,12 @@ export function CarTaillights(p: Parts) {
         (u, v) => point(0.304 + 0.658 * u, 0.151 + 0.728 * v, 0.013),
         s > 0,
       ),
+    );
+    p.line(
+      "rear",
+      p.mat.signal,
+      0.009,
+      path(8, (t) => point(0.72 + 0.22 * t, 0.51, 0.023)),
     );
     for (const v of [0.275, 0.735])
       p.line(

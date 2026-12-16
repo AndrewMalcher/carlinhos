@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceDemo } from "./demos.mjs";
 import type { Service } from "@prisma/client";
 import { ArrowUpRight, Pause, Play, Plus, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -92,7 +93,7 @@ export function ServiceStrip({ names }: { names: string[] }) {
         {[0, 1].map((copy) => (
           <div key={copy}>
             {names.map((name) => (
-              <span key={name}>
+              <span key={name} data-preview={serviceDemo(name)}>
                 <Zap size={17} fill="currentColor" />
                 {name}
               </span>

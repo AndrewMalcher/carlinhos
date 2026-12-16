@@ -410,7 +410,13 @@ export function buildMascot(tech: T.Group, compact: boolean) {
     b.scale.y = delta.length();
     b.quaternion.setFromUnitVectors(axis, delta.normalize());
   }
-  return (time: number, help: boolean, t: number, data: Reception) => {
+  return (
+    time: number,
+    help: number,
+    sway: number,
+    t: number,
+    data: Reception,
+  ) => {
     const mode =
       t < 0.4
         ? "idle"
@@ -440,8 +446,8 @@ export function buildMascot(tech: T.Group, compact: boolean) {
           ? 0.19
           : 0;
     head.rotation.set(
-      look + (help ? -0.1 : -0.028) + 0.026 * Math.sin(time * 2.6),
-      0.066 * Math.sin(time * 0.83) * (1 - wave),
+      look + (-0.028 - 0.21 * help) + 0.026 * Math.sin(time * 2.6),
+      0.066 * Math.sin(time * 0.83) * (1 - wave) * (1 - help) - 0.23 * help,
       mode === "error" ? 0.112 : 0.023 * Math.sin(time * 0.77),
     );
     const blink = time % 4.38;
@@ -454,6 +460,8 @@ export function buildMascot(tech: T.Group, compact: boolean) {
         : mode === "error"
           ? 0.72
           : 1;
+    mouth.scale.x = 1 + 0.18 * help;
+    mouth.scale.y += 0.29 * help;
     mouth.position.y = 0.124 * (mouth.scale.y - 1);
     tablet.position.set(
       0.035 * (1 - draw),
@@ -463,12 +471,12 @@ export function buildMascot(tech: T.Group, compact: boolean) {
     tablet.rotation.x = -0.14 * draw;
     screen(t >= 0.815, data);
     for (const { s, upper, lower, hand, thumb } of arms) {
-      const hello = s === -1 ? wave : 0;
+      const hello = s === -1 ? Math.max(wave, help) : 0;
       const good = s === -1 && happy ? 1 : 0;
       const touch = tap && s === -1 ? 1 : 0;
       const grip = ramp(t, 0.68, 0.73);
       const gesture = hello + good;
-      const swing = Math.sin((t - 0.4) * Math.PI * 34);
+      const swing = help > 0 ? sway : Math.sin((t - 0.4) * Math.PI * 34);
       hand.position.set(
         s *
           (0.363 -

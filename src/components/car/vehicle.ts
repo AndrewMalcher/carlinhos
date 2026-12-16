@@ -7,9 +7,10 @@ import {
   CarBumpers,
   CarExhaust,
   CarHeadlights,
-  CarSpoiler,
   CarTaillights,
 } from "./CarBumpers";
+import { doorPanels, fitDoors, trunk } from "./CarPanels";
+import { carEffects } from "./CarEffects";
 import { CarMaterials } from "./CarMaterials";
 import { CarWheels } from "./CarWheels";
 import { axle } from "./profiles";
@@ -48,22 +49,27 @@ function contactShadow(parent: T.Group) {
   parent.add(shadow);
 }
 
-export function buildVehicle(car: T.Group, compact = false) {
+export function buildVehicle(
+  car: T.Group,
+  glow: T.MeshBasicMaterial,
+  compact = false,
+) {
   const p = new Parts(CarMaterials(), compact);
-  CarBody(p);
-  CarDoors(p);
+  const doors = doorPanels(p);
+  CarBody(p, doors);
+  CarDoors(p, doors);
   const hood = CarHood(p, car);
   CarRoof(p);
-  CarWindows(p);
+  CarWindows(p, doors);
   CarInterior(p);
-  CarMirrors(p);
+  CarMirrors(doors);
   CarBumpers(p);
   CarHeadlights(p);
   CarTaillights(p);
-  CarSpoiler(p);
+  const lid = trunk(car, p);
   CarExhaust(p);
   CarWheels(car, p);
   p.finish(car);
   contactShadow(car);
-  return hood;
+  return carEffects(car, p.mat, glow, hood, lid, fitDoors(car, doors));
 }

@@ -13,6 +13,7 @@ import type { Service } from "@prisma/client";
 import { ArrowUpRight, Pause, Play, X } from "lucide-react";
 import { money } from "../lib/agenda.mjs";
 import type { Area, startGarage } from "./garageScene";
+import { serviceDemo, zone } from "./demos.mjs";
 import "./garage.css";
 
 const labels = {
@@ -23,18 +24,7 @@ const labels = {
   rear: "Traseira",
   help: "Mecânico",
 };
-function zone(name: string): Area {
-  const key = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  if (/bateria|alternador|motor/.test(key)) return "hood";
-  if (/lampada|farol|farois/.test(key)) return "front";
-  if (/scanner|multimidia/.test(key)) return "cabin";
-  if (/som|alarme/.test(key)) return "side";
-  if (/camera|sensor/.test(key)) return "rear";
-  return "help";
-}
+
 export default function Garage({
   services,
   children,
@@ -51,10 +41,17 @@ export default function Garage({
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const ready = status === "ready";
   const [rendered, setRendered] = useState(false);
+  const revealed = useRef(false);
   const [area, setArea] = useState<Area | null>(null);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     let alive = true;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function syncPreference() {
+      api.current?.pause(reduced.matches);
+      setPaused(reduced.matches);
+    }
+    reduced.addEventListener("change", syncPreference);
     function fail() {
       if (alive) {
         api.current?.dispose();
@@ -76,12 +73,14 @@ export default function Garage({
           setOpen,
           () => setRendered(true),
         );
-        setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
+        syncPreference();
+        if (revealed.current) api.current.reveal();
         setStatus("ready");
       })
       .catch(fail);
     return () => {
       alive = false;
+      reduced.removeEventListener("change", syncPreference);
       api.current?.dispose();
       api.current = null;
     };
@@ -90,16 +89,21 @@ export default function Garage({
     api.current?.choose(area);
   }, [area]);
   useEffect(() => {
-    if (ready && ["#garagem", "#atendimento"].includes(location.hash)) {
-      stage.current?.parentElement
-        ?.querySelector(location.hash)
+    if (ready && ["#garagem", "#atendimento", "#servicos"].includes(location.hash)) {
+      document.querySelector(location.hash)
         ?.scrollIntoView({ behavior: "instant" });
     }
   }, [ready]);
   const items = services.filter((s) => zone(s.name) === area);
   return (
     <>
-    <Circuit done={rendered || status === "failed"} />
+    <Circuit
+      done={rendered || status === "failed"}
+      onReveal={() => {
+        revealed.current = true;
+        api.current?.reveal();
+      }}
+    />
     <section
       className={"hero garage" + (ready ? " live" : "")}
       aria-labelledby="intro"
@@ -127,7 +131,7 @@ export default function Garage({
           {children}
         </div>
         {status === "failed" && fallback}
-        <div className="garage-controls">
+        <div className="garage-controls opening">
           <svg
             aria-hidden="true"
             style={{ visibility: area ? "visible" : "hidden" }}
@@ -152,13 +156,27 @@ export default function Garage({
                     : labels[area]}
               </strong>
               {items.map((s) => (
-                <a key={s.id} href={"/agendar?id=" + s.id}>
-                  {s.name}
-                  <small>
-                    {money(s.cents)} · {s.duration} min
-                  </small>
-                  <ArrowUpRight size={16} />
-                </a>
+                <div
+                  key={s.id}
+                  className="garage-service"
+                  data-preview={serviceDemo(s.name)}
+                >
+                  <button
+                    type="button"
+                    data-toggle-demo
+                    aria-label={"Demonstrar " + s.name}
+                    aria-pressed="false"
+                  >
+                    <Play size={14} />
+                  </button>
+                  <a href={"/agendar?id=" + s.id}>
+                    {s.name}
+                    <small>
+                      {money(s.cents)} · {s.duration} min
+                    </small>
+                    <ArrowUpRight size={16} />
+                  </a>
+                </div>
               ))}
             </div>
           ) : (
@@ -177,6 +195,7 @@ export default function Garage({
                   services.some((s) => zone(s.name) === key) && (
                     <button
                       key={key}
+                      data-preview={key}
                       aria-pressed={area === key}
                       onClick={() => setArea(area === key ? null : key)}
                     >

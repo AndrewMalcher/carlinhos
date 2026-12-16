@@ -27,6 +27,9 @@
   width: 100%;
   height: 100%;
 }
+.garage-stage canvas {
+  touch-action: pan-y pinch-zoom;
+}
 .garage:not(.live) #garagem {
   bottom: 0;
   height: 0;
@@ -63,6 +66,16 @@
     #05070bf5
   );
   z-index: 3;
+}
+.garage-controls.opening {
+  background: linear-gradient(transparent 80%, #05070b92);
+}
+.opening .garage-title,
+.opening .garage-menu {
+  display: none;
+}
+.garage-intro .hero-copy {
+  pointer-events: auto;
 }
 .garage-title,
 .garage-offer,
@@ -133,18 +146,29 @@
   display: block;
   margin: 2px 32px 12px 0;
 }
-.garage-offer button {
+.garage-offer > button {
   position: absolute;
   right: 8px;
   top: 6px;
   padding: 6px;
   min-height: 30px;
 }
+.garage-service {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid #ffffff28;
+}
+.garage-service [data-toggle-demo] {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
 .garage-offer a {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 6px;
-  border-top: 1px solid #ffffff28;
   padding: 9px 0;
   font-weight: 700;
 }
@@ -155,6 +179,65 @@
   margin-left: auto;
   white-space: nowrap;
   color: #cbd1da;
+}
+.strip-track[data-previewing] {
+  animation-play-state: paused !important;
+}
+.catalog-service {
+  position: relative;
+}
+.catalog-service .card {
+  height: 100%;
+}
+.catalog-service [data-toggle-demo] {
+  display: none;
+  position: absolute;
+  left: 35px;
+  padding: 0;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--gold);
+  color: #090b10;
+  cursor: pointer;
+  place-items: center;
+}
+.garage.live ~ * .catalog-service [data-toggle-demo] {
+  display: grid;
+}
+.catalog-service [aria-pressed="true"] {
+  background: #161719;
+  color: var(--gold);
+}
+.garage.live:has(canvas[data-floating]) {
+  z-index: 5;
+}
+.garage-stage canvas[data-floating] {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  width: min(390px, 88vw, 56svh);
+  height: auto;
+  aspect-ratio: 1.65;
+  z-index: 10;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #0006;
+  pointer-events: none;
+  animation: garage-preview 0.2s ease-out;
+}
+.garage-stage canvas[data-floating="top"] {
+  top: 16px;
+  bottom: auto;
+}
+.garage-stage canvas[data-leaving] {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+@keyframes garage-preview {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes lift {
   from {
@@ -183,6 +266,73 @@
   }
   .garage-offer {
     font-size: 13px;
+  }
+}
+@media (min-width: 600px) and (max-width: 800px) and (max-height: 760px) {
+  .live .garage-intro {
+    display: grid;
+    background: linear-gradient(
+      90deg,
+      #05070a 10%,
+      #05070aea 33%,
+      transparent 64%
+    );
+  }
+  .live .hero-copy {
+    width: 48%;
+    padding: 0 0 84px;
+  }
+  .live .hero-copy h1 {
+    font-size: 5.3vw;
+    margin: 12px 0;
+  }
+  .live .hero-copy p {
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .live .hero-actions {
+    font-size: 12px;
+  }
+  .live .hero-actions .btn {
+    padding: 10px;
+  }
+}
+@media (max-height: 680px) {
+  .live .garage-stage {
+    height: 100svh;
+    min-height: 0;
+  }
+  .garage-menu {
+    bottom: 2%;
+    font-size: 12px;
+  }
+  .garage-menu div {
+    margin-bottom: 6px;
+    gap: 4px;
+  }
+  .garage-menu button {
+    min-height: 35px;
+    padding: 0 8px;
+  }
+  .garage-title h2 {
+    font-size: 28px;
+  }
+  .garage-title p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .garage-service {
+    gap: 5px;
+  }
+  .garage-offer {
+    padding: 8px;
+  }
+  .garage-service small {
+    white-space: normal;
+  }
+  .catalog-service [data-toggle-demo] {
+    left: 29px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

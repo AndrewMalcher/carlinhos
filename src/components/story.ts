@@ -23,6 +23,8 @@ export function frameStory(
   w: number,
   h: number,
   t: number,
+  demo: ReturnType<typeof import("./demos.mjs").createDemo>,
+  span: number,
 ) {
   const mobile = w <= 800;
   const display = ramp(t, 0.2, 0.32) * (1 - ramp(t, 0.36, 0.46));
@@ -42,16 +44,26 @@ export function frameStory(
   camera.position.y += (1.48 - camera.position.y) * focus + display * 0.34;
   camera.position.z += (1.49 + depth - camera.position.z) * focus;
   camera.fov = 36 - 4 * display - 5 * focus - 2 * seat;
-  camera.lookAt(
-    target,
-    0.79 + 0.42 * focus + 0.36 * display,
-    1.49 * focus - 1.16 * display,
-  );
+  const f = demo.focus;
+  const tx = target * (1 - f) + demo.x * f;
+  const ty = (0.79 + 0.42 * focus + 0.36 * display) * (1 - f) + demo.y * f;
+  const tz = (1.49 * focus - 1.16 * display) * (1 - f) + demo.z * f;
+  camera.lookAt(tx, ty, tz);
+  if (f) {
+    const depthRatio = (camera.position.z - tz) / camera.position.z;
+    const minHeight =
+      2.75 -
+      0.66 * (demo.levels.cabin + demo.levels.audio) +
+      0.55 * demo.levels.help;
+    const zoom = (span * depthRatio) / Math.max(demo.span, (minHeight * w) / h);
+    camera.zoom = 1 + f * (Math.max(1, zoom) - 1);
+  }
   camera.setViewOffset(
     w,
     h,
-    dx * (1 - focus) + w * (mobile ? 0 : 0.215) * seat,
-    dy * (1 - focus) + h * (mobile ? 0.267 : 0.012) * seat,
+    (dx * (1 - focus) + w * (mobile ? 0 : 0.215) * seat) * (1 - f),
+    (dy * (1 - focus) + h * (mobile ? 0.267 : 0.012) * seat) * (1 - f) -
+      0.034 * h * f,
     w,
     h,
   );

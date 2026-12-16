@@ -273,6 +273,20 @@ export function buildShelves(
   let active = -1,
     idle = false;
   function update(timeSeconds: number, dt: number) {
+    // Keep the equalizer moving without rebuilding the other idle displays.
+    const play = timeSeconds - clocks[3];
+    for (let i = 0; i < 16; i++) {
+      const h =
+        0.098 +
+        0.06 * Math.cos(i * 1.1 + 6 * play) * levels[3] +
+        0.06 * Math.cos(i * 1.1 + timeSeconds * 1.5) * (1 - levels[3]) +
+        0.026 * Math.sin(i + 10 * play) * levels[3];
+      transform.position.set(-0.345 + i * 0.046, high - 0.012, 0.136);
+      transform.scale.y = h;
+      transform.updateMatrix();
+      bars.setMatrixAt(i, transform.matrix);
+    }
+    bars.instanceMatrix.needsUpdate = true;
     if (idle) return;
     idle = active < 0;
     for (let i = 0; i < levels.length; i++) {
@@ -297,20 +311,7 @@ export function buildShelves(
     lamps.instanceColor!.needsUpdate = true;
     const bass = 0.5 + 0.5 * Math.sin(timeSeconds * 26);
     cones.position.z = 0.037 * levels[2] * bass;
-    const play = timeSeconds - clocks[3];
     cursor.position.x = -0.335 + 0.67 * ((play * 0.32) % 1) * levels[3];
-    for (let i = 0; i < 16; i++) {
-      const h =
-        0.098 +
-        0.06 * Math.cos(i * 1.1 + 6 * play) * levels[3] +
-        0.06 * Math.cos(i * 1.1) * (1 - levels[3]) +
-        0.026 * Math.sin(i + 10 * play) * levels[3];
-      transform.position.set(-0.345 + i * 0.046, high - 0.012, 0.136);
-      transform.scale.y = h;
-      transform.updateMatrix();
-      bars.setMatrixAt(i, transform.matrix);
-    }
-    bars.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < 4; i++) {
       const t = T.MathUtils.smoothstep(
         (((timeSeconds - clocks[4]) * 0.48) % 1) - i * 0.188,

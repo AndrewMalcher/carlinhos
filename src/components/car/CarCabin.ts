@@ -84,7 +84,7 @@ export function CarRoof(p: Parts) {
   }
 }
 
-export function CarWindows(p: Parts) {
+export function CarWindows(p: Parts, doors: Parts[]) {
   const { glass, black, paint } = p.mat;
   for (const back of [false, true]) {
     const region = back ? "rear" : "cabin";
@@ -149,16 +149,29 @@ export function CarWindows(p: Parts) {
       0.858 - 0.04 * (1 - v) ** 7 - 0.088 * v - 0.075 * v ** 5;
     const point = (u: number, v: number) =>
       windowPoint(s, u, lerp(base(u), 1, v));
-    const pillar = (v: number) => 0.613 + 0.035 * v;
+    const door = doors[s > 0 ? 1 : 0];
+    const pillar = (v: number) => 0.703 - 0.105 * v;
+    const sillPoint = (u: number, v: number) => windowPoint(s, u, base(u) * v);
     p.add(
       "cabin",
       paint,
-      patch(36, 3, (u, v) => windowPoint(s, u, base(u) * v), s < 0),
+      patch(16, 3, (u, v) => sillPoint(lerp(pillar(0), 1, u), v), s < 0),
     );
-    p.add(
+    door.add(
+      "side",
+      paint,
+      patch(24, 3, (u, v) => sillPoint(u * pillar(0), v), s < 0),
+    );
+    door.add(
       "cabin",
       glass,
       patch(24, 20, (u, v) => point(u * pillar(v), v), s < 0),
+    );
+    door.line(
+      "side",
+      black,
+      0.008,
+      path(20, (t) => point(pillar(t), t)),
     );
     p.add(
       "cabin",
@@ -180,26 +193,39 @@ export function CarWindows(p: Parts) {
       paint,
       patch(16, 20, (u, v) => point(lerp(edge(v), 1, u), v), s < 0),
     );
-    for (const v of [0, 1])
+    for (const v of [0, 1]) {
+      door.line(
+        "side",
+        black,
+        0.008,
+        path(24, (u) => point(pillar(v) * u, v)),
+      );
       p.line(
         "cabin",
         black,
         0.008,
-        path(32, (u) => point(edge(v) * u, v)),
+        path(12, (u) => point(lerp(pillar(v), edge(v), u), v)),
       );
-    for (const f of [() => 0.012, edge])
-      p.line(
-        "cabin",
-        black,
-        0.009,
-        path(20, (t) => point(f(t), t)),
-      );
+    }
+    door.line(
+      "side",
+      black,
+      0.009,
+      path(20, (t) => point(0.012, t)),
+    );
+    p.line(
+      "cabin",
+      black,
+      0.009,
+      path(20, (t) => point(edge(t), t)),
+    );
   }
 }
 
-export function CarMirrors(p: Parts) {
-  const { black, chrome, paint, white } = p.mat;
+export function CarMirrors(doors: Parts[]) {
   for (const s of sides) {
+    const p = doors[s > 0 ? 1 : 0];
+    const { black, chrome, paint, white } = p.mat;
     p.line("side", black, 0.026, [
       [-0.608, 0.901, 0.762 * s],
       [-0.58, 0.927, 0.847 * s],
@@ -227,23 +253,29 @@ export function CarMirrors(p: Parts) {
 }
 
 export function CarInterior(p: Parts) {
-  const { black, seat, trim, graphite, amber } = p.mat;
+  const { black, seat, trim, graphite, amber, dash } = p.mat;
   p.box("cabin", trim, [0.23, 0.248, 0], [2.41, 0.08, 1.48]);
   p.box("cabin", trim, [-0.656, 0.673, 0], [0.417, 0.325, 1.482], 0.093);
   p.box("cabin", black, [0.03, 0.461, 0], [1.04, 0.208, 0.258], 0.069);
   p.box("cabin", graphite, [-0.201, 0.561, 0], [0.322, 0.033, 0.163], 0.015);
   p.box("cabin", black, [-0.15, 0.607, 0], [0.065, 0.12, 0.081], 0.03);
   p.box("cabin", black, [-0.453, 0.79, 0], [0.054, 0.188, 0.312], 0.022);
-  p.box("cabin", graphite, [-0.424, 0.797, 0], [0.009, 0.149, 0.275], 0.004);
+  p.box(
+    "cabin",
+    p.mat.screen,
+    [-0.424, 0.797, 0],
+    [0.009, 0.149, 0.275],
+    0.004,
+  );
   for (const s of sides) {
-    p.line("cabin", graphite, 0.006, [
+    p.line("cabin", dash, 0.006, [
       [-0.462, 0.741, s * 0.178],
       [-0.473, 0.757, s * 0.342],
       [-0.484, 0.748, s * 0.682],
     ]);
     p.add(
       "cabin",
-      black,
+      dash,
       new T.TorusGeometry(0.041, 0.005, 6, 24)
         .rotateY(pi / 2)
         .translate(-0.422, 0.826, 0.385 + 0.061 * s),
@@ -257,7 +289,19 @@ export function CarInterior(p: Parts) {
   p.box("cabin", trim, [1.211, 0.762, 0], [0.826, 0.326, 1.478], 0.041);
   for (const s of sides) {
     const z = s * 0.385;
-    p.box("cabin", trim, [0.2, 0.6, s * 0.761], [2.04, 0.51, 0.071], 0.034);
+    p.box("cabin", trim, [1.045, 0.6, s * 0.761], [0.45, 0.51, 0.071], 0.034);
+    p.line("cabin", dash, 0.007, [
+      [-0.38, 0.55, 0.128 * s],
+      [0.33, 0.55, 0.128 * s],
+    ]);
+    for (let i = 0; i < 4; i++)
+      p.box(
+        "cabin",
+        dash,
+        [-0.437, 0.68, s * (0.024 + i * 0.038)],
+        [0.03, 0.015, 0.026],
+        0.004,
+      );
     p.box("cabin", seat, [0.217, 0.44, z], [0.564, 0.165, 0.472], 0.08);
     p.box(
       "cabin",

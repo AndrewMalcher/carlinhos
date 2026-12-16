@@ -11,6 +11,7 @@ import {
   Gauge,
   Lightbulb,
   MonitorPlay,
+  Play,
   Radio,
   ScanLine,
   Search,
@@ -23,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { serviceDemo } from "./demos.mjs";
 import { money } from "../lib/agenda.mjs";
 
 const icons: [RegExp, LucideIcon][] = [
@@ -114,7 +116,7 @@ export default function ServiceList({
           const name = normalize(service.name);
           const Icon =
             icons.find(([pattern]) => pattern.test(name))?.[1] ?? Wrench;
-          return (
+          const link = (
             <a
               className="card"
               key={service.id}
@@ -137,6 +139,25 @@ export default function ServiceList({
                 size={22}
               />
             </a>
+          );
+          return booking ? (
+            link
+          ) : (
+            <div
+              key={service.id}
+              className="catalog-service"
+              data-preview={serviceDemo(service.name)}
+            >
+              {link}
+              <button
+                type="button"
+                data-toggle-demo
+                aria-label={"Demonstrar " + service.name}
+                aria-pressed="false"
+              >
+                <Play size={16} fill="currentColor" />
+              </button>
+            </div>
           );
         })}
       </div>

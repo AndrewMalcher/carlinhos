@@ -16,7 +16,7 @@ export function buildGarage(scene: T.Scene, compact = false) {
   const car = group(scene),
     tech = group(scene, 2.9, 0, 0);
   const finishes = surfaces();
-  const hood = buildVehicle(car, compact);
+  const animateCar = buildVehicle(car, finishes.glow, compact);
   const sign = workshop(scene, finishes);
   const pad = platforms(scene, car, tech, finishes, compact);
   const animateMascot = buildMascot(tech, compact);
@@ -39,10 +39,5 @@ export function buildGarage(scene: T.Scene, compact = false) {
     light.position.set(x, y, z);
     scene.add(light);
   }
-  const lamps = new T.PointLight(0xffedba, 0, 3);
-  lamps.position.set(-2.83, 0.75, 0);
-  const tail = new T.PointLight(0xff1e14, 0, 3);
-  tail.position.set(2.7, 0.74, 0);
-  car.add(lamps, tail);
-  return { car, hood, tech, lamps, tail, pad, sign, animateMascot, shelves };
+  return { car, animateCar, tech, pad, sign, animateMascot, shelves };
 }
