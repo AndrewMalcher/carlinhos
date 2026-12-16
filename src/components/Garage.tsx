@@ -1,5 +1,6 @@
 "use client";
 import Reception from "./Reception";
+import Circuit from "./Circuit";
 import type { Reception as Pose } from "./story";
 import {
   useCallback,
@@ -47,7 +48,9 @@ export default function Garage({
   const api = useRef<ReturnType<typeof startGarage> | null>(null);
   const [open, setOpen] = useState(false);
   const respond = useCallback((data: Pose) => api.current?.respond(data), []);
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const ready = status === "ready";
+  const [rendered, setRendered] = useState(false);
   const [area, setArea] = useState<Area | null>(null);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -57,7 +60,7 @@ export default function Garage({
         api.current?.dispose();
         api.current = null;
         setOpen(false);
-        setReady(false);
+        setStatus("failed");
       }
     }
     import("./garageScene")
@@ -71,9 +74,10 @@ export default function Garage({
           },
           fail,
           setOpen,
+          () => setRendered(true),
         );
         setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
-        setReady(true);
+        setStatus("ready");
       })
       .catch(fail);
     return () => {
@@ -94,6 +98,8 @@ export default function Garage({
   }, [ready]);
   const items = services.filter((s) => zone(s.name) === area);
   return (
+    <>
+    <Circuit done={rendered || status === "failed"} />
     <section
       className={"hero garage" + (ready ? " live" : "")}
       aria-labelledby="intro"
@@ -120,7 +126,7 @@ export default function Garage({
         >
           {children}
         </div>
-        {!ready && fallback}
+        {status === "failed" && fallback}
         <div className="garage-controls">
           <svg
             aria-hidden="true"
@@ -200,5 +206,6 @@ export default function Garage({
       <div id="garagem" />
       <div id="atendimento" />
     </section>
+    </>
   );
 }

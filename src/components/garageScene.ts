@@ -16,6 +16,7 @@ export function startGarage(
   select: (area: Area | null) => void,
   fail: () => void,
   onVisit: (open: boolean) => void,
+  onFirstFrame?: () => void,
 ) {
   const canvas = stage.querySelector("canvas")!;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
@@ -122,7 +123,7 @@ export function startGarage(
   const mix = (a: number, b: number) => T.MathUtils.lerp(a, b, progress);
   function animate(now: number) {
     frame = requestAnimationFrame(animate);
-    if (!visible) return;
+    if (!visible && !onFirstFrame) return;
 
     const offset = -track.getBoundingClientRect().top;
     const raw = T.MathUtils.clamp(
@@ -240,6 +241,10 @@ export function startGarage(
     );
     shelves.update(now * 0.001, dt);
     renderer.render(scene, camera);
+    if (onFirstFrame) {
+      onFirstFrame();
+      onFirstFrame = undefined;
+    }
     if (selected) {
       const [x, y, z] = points[selected];
       const pos = (selected === "help" ? tech : car)

@@ -35,6 +35,7 @@
   display: none;
 }
 .garage-intro {
+  position: relative;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(90deg, #05070afc, #05070aed 31%, transparent 66%);

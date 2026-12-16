@@ -1,0 +1,128 @@
+.circuit {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  grid-template-columns: 1fr min(34vw, 25vh, 210px) 1fr;
+  align-items: center;
+  background: radial-gradient(ellipse at center, #1e1609, #090a0d 46%, #030405);
+  isolation: isolate;
+}
+.circuit svg {
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #64461b;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.circuit .wire {
+  height: 100%;
+}
+.circuit .right {
+  transform: scaleX(-1);
+}
+.circuit :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+}
+.circuit rect {
+  stroke: none;
+}
+.circuit .arc-tail {
+  stroke: #ffa600;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 5px #ff9600);
+}
+.circuit .arc-core,
+.circuit .spark {
+  stroke: white;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 0 2px #ffce45);
+}
+.circuit .spark {
+  opacity: 0;
+  animation: spark-out 2.8s infinite;
+}
+.circuit .chip-light {
+  opacity: 0.44;
+  animation: logo-current 2.8s infinite;
+}
+.circuit .chip-flash {
+  opacity: 0;
+  animation: energize 2.8s infinite;
+  animation-delay: 0.17s;
+}
+.circuit .chip path:first-child {
+  stroke: #ffbd24;
+  opacity: 0.25;
+}
+@keyframes spark-out {
+  0% {
+    opacity: 1;
+    stroke-dasharray: 3 24;
+    stroke-dashoffset: 0;
+  }
+  7%,
+  100% {
+    opacity: 0;
+    stroke-dasharray: 3 24;
+    stroke-dashoffset: -23;
+  }
+}
+@keyframes energize {
+  0%,
+  28%,
+  61%,
+  100% {
+    opacity: 0.04;
+  }
+  40%,
+  49% {
+    opacity: 1;
+  }
+}
+@keyframes logo-current {
+  0%,
+  28%,
+  61%,
+  100% {
+    opacity: 0.44;
+  }
+  40%,
+  49% {
+    opacity: 1;
+  }
+}
+.circuit.charged {
+  animation: reveal-garage 1s 0.38s both;
+}
+.charged .wire,
+.charged .chip {
+  filter: drop-shadow(0 0 2px #ffca38) drop-shadow(0 0 8px #ff9600);
+}
+.circuit.charged :is(path, circle) {
+  stroke: #fff9dc;
+}
+.circuit.charged :is(.chip-light, .chip-flash) {
+  animation: none;
+  opacity: 1;
+}
+.circuit.charged :is(.arc-core, .arc-tail, .spark) {
+  display: none;
+}
+@keyframes reveal-garage {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .circuit :is(.arc-core, .arc-tail, .spark, .chip-flash) {
+    display: none;
+  }
+  .circuit .chip-light {
+    animation: none;
+  }
+}
